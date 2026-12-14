@@ -20,13 +20,13 @@
         <div class="content">
           <div class="email-info">
             <!-- 发件人信息前加一个首字母头像（颜色按发件邮箱固定），和邮箱栏的头像风格一致。
-                 发件人这一行用的是 v3.4 上游的新结构：sendNameRef + is-wrapped 用来在放不下时把邮箱地址换到第二行，
+                 右侧沿用上游 address-meta 两列网格对齐发件人/收件人/抄送行；发件人行用 sendNameRef + is-wrapped 换行，
                  sent-via 是「代发」标签（邮件头里实际发件地址 senderEmail 和显示的 From 不一致时出现） -->
             <div class="sender-card">
               <div class="sender-avatar" :style="{background: avatarColor(email.sendEmail)}">
                 {{ avatarLetter(email.name || email.sendEmail) }}
               </div>
-              <div class="sender-meta">
+              <div class="sender-meta address-meta">
                 <div class="send"><span class="send-source">{{$t('from')}}</span>
                   <div class="send-name" ref="sendNameRef" :class="{ 'is-wrapped': senderWrapped }">
                     <span class="send-name-title">{{ email.name }}</span>
@@ -41,6 +41,7 @@
                   </div>
                 </div>
                 <div class="receive"><span class="source">{{$t('recipient')}}</span><span class="receive-email">{{  formateReceive(email.recipient) }}</span></div>
+                <div class="receive" v-if="ccText"><span class="source">{{$t('cc')}}</span><span class="receive-email">{{ ccText }}</span></div>
                 <div class="date">
                   <div>{{ formatDetailDate(email.createTime) }}</div>
                 </div>
@@ -131,6 +132,8 @@ const email = computed(() => emailStore.contentData.email || {
   text: '',
   recipient: '[]',
 })
+
+const ccText = computed(() => formateReceive(email.value.cc))
 
 const sentViaEmail = computed(() => {
   const raw = String(email.value.senderEmail || '').trim()
@@ -249,7 +252,7 @@ function toMessage(message) {
 function formatImage(content) {
   content = content || '';
   const domain = settingStore.settings.r2Domain;
-  return  content.replace(/{{domain}}/g, toOssDomain(domain) + '/');
+  return content.replace(/{{domain}}/g, toOssDomain(domain) + '/');
 }
 
 function showImage(key) {
@@ -521,6 +524,7 @@ const handleDelete = () => {
       }
 
       .date {
+        grid-column: 1 / -1;
         color: var(--secondary-text-color);
         font-size: 13px;
         margin-bottom: 6px;
@@ -532,10 +536,20 @@ const handleDelete = () => {
         margin-bottom: 15px;
       }
 
-      .send {
-        display: flex;
-        margin-bottom: 4px;
+      .address-meta {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        column-gap: 10px;
+        row-gap: 4px;
+        align-items: baseline;
+      }
 
+      .send,
+      .receive {
+        display: contents;
+      }
+
+      .send {
         .send-name {
           color: var(--secondary-text-color);
           display: flex;
@@ -574,8 +588,6 @@ const handleDelete = () => {
       }
 
       .receive {
-        margin-bottom: 4px;
-        display: flex;
         .receive-email {
           max-width: 700px;
           word-break: break-word;
@@ -585,17 +597,12 @@ const handleDelete = () => {
         }
       }
 
-      /* "发件人/收件人"标签降为次要灰，不再和内容抢视线 */
-      .send-source {
-        white-space: nowrap;
-        color: var(--secondary-text-color);
-        padding-right: 10px;
-      }
-
+      /* "发件人/收件人/抄送"标签降为次要灰，不再和内容抢视线；列间距由 .address-meta 的 column-gap 控制 */
+      .send-source,
       .source {
         white-space: nowrap;
         color: var(--secondary-text-color);
-        padding-right: 10px;
+        text-align: left;
       }
     }
   }

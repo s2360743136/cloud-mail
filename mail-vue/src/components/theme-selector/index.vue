@@ -17,7 +17,7 @@
           :name="groupName"
           :value="option.dark"
           :checked="uiStore.dark === option.dark"
-          @change="selectTheme(option.dark, $event)"
+          @change="changeDark(option.dark)"
         >
       </span>
     </label>
@@ -37,46 +37,20 @@ const themeOptions = [
   {label: 'darkTheme', dark: true},
 ]
 
-function selectTheme(dark, event) {
-  const bounds = event.currentTarget.closest('.theme-card')?.getBoundingClientRect()
-  changeDark(dark, {
-    x: bounds ? bounds.left + bounds.width / 2 : window.innerWidth / 2,
-    y: bounds ? bounds.top + bounds.height / 2 : window.innerHeight / 2,
-  })
-}
-
-function changeDark(nextIsDark, origin) {
+function changeDark(nextIsDark) {
   if (nextIsDark === uiStore.dark) return
 
   const root = document.documentElement
-  const applyTheme = () => {
-    root.classList.toggle('dark', nextIsDark)
-    const isMobile = !window.matchMedia("(pointer: fine) and (hover: hover)").matches
-    // 浏览器地址栏/状态栏颜色跟着顶栏走：手机上顶栏是白底（暗色 #141414），桌面端是应用底色 --app-bg。
-    // 这套取值是 09-25 界面优化定的（原来写在顶栏的深色切换里，v3.4 上游把切换挪到了这里）；
-    // index.html 里首屏也有同样一套取值，两处要一起改
-    document.getElementById('theme-color-meta')?.setAttribute(
-      'content',
-      nextIsDark ? (isMobile ? '#141414' : '#0C0C0E') : (isMobile ? '#FFFFFF' : '#F4F6FA')
-    )
-    uiStore.dark = nextIsDark
-  }
-
-  if (!document.startViewTransition) {
-    applyTheme()
-    return
-  }
-
-  const endRadius = Math.hypot(
-    Math.max(origin.x, window.innerWidth - origin.x),
-    Math.max(origin.y, window.innerHeight - origin.y)
+  root.classList.toggle('dark', nextIsDark)
+  const isMobile = !window.matchMedia("(pointer: fine) and (hover: hover)").matches
+  // 浏览器地址栏/状态栏颜色跟着顶栏走：手机上顶栏是白底（暗色 #141414），桌面端是应用底色 --app-bg。
+  // 这套取值是 09-25 界面优化定的（原来写在顶栏的深色切换里，v3.4 上游把切换挪到了这里）；
+  // index.html 里首屏也有同样一套取值，两处要一起改
+  document.getElementById('theme-color-meta')?.setAttribute(
+    'content',
+    nextIsDark ? (isMobile ? '#141414' : '#0C0C0E') : (isMobile ? '#FFFFFF' : '#F4F6FA')
   )
-  root.setAttribute('data-theme-to', nextIsDark ? 'dark' : 'light')
-  root.style.setProperty('--vt-x', `${origin.x}px`)
-  root.style.setProperty('--vt-y', `${origin.y}px`)
-  root.style.setProperty('--vt-end-radius', `${endRadius + 10}px`)
-  const transition = document.startViewTransition(applyTheme)
-  transition.finished.finally(() => root.removeAttribute('data-theme-to'))
+  uiStore.dark = nextIsDark
 }
 </script>
 

@@ -5,10 +5,11 @@
       <span class="breadcrumb-item">{{ $t(route.meta.title) }}</span>
     </div>
     <!-- aside-open：桌面端侧栏展开时侧栏里已经有写邮件按钮，这个圆形按钮就藏起来（样式里按屏幕宽度判断）。
-         v3.4 上游把这里换成了透明的 el-button、桌面端一律隐藏；我们保留自己的渐变圆形按钮和显示规则 -->
+         v3.4 上游把这里换成了透明的 el-button、桌面端一律隐藏；我们保留自己的渐变圆形按钮和显示规则，
+         图标随上游切为离线已注册的 hugeicons:quill-write-01 -->
     <div v-perm="'email:send'" class="writer-box" :class="{'aside-open': uiStore.asideShow}" @click="openSend">
       <div class="writer" :aria-label="$t('compose')">
-        <Icon icon="material-symbols:edit-outline-sharp" width="22" height="22"/>
+        <Icon icon="hugeicons:quill-write-01" width="22" height="22"/>
       </div>
     </div>
     <email-search
@@ -26,6 +27,12 @@
       :class="{ 'account-show': accountPanelShow }"
       @search="returnToList('send')"
       @reset="returnToList('send')"
+    />
+    <all-email-search
+      v-else-if="showAllMailSearch"
+      :class="{ 'account-show': accountPanelShow }"
+      @search="returnToList('all-email')"
+      @reset="returnToList('all-email')"
     />
     <div class="toolbar">
       <el-dropdown
@@ -101,6 +108,7 @@ import {hasPerm} from "@/perm/perm.js"
 import {useI18n} from "vue-i18n";
 import {setExtend} from "@/utils/day.js"
 import emailSearch from '@/components/email-search/index.vue'
+import allEmailSearch from '@/components/all-email-search/index.vue'
 import {useEmailStore} from '@/store/email.js'
 import {useSendStore} from '@/store/send.js'
 
@@ -117,13 +125,13 @@ const userCardVisible = ref(false)
 const outsidePointerEvents = ['mousedown', 'pointerup', 'mouseup', 'click', 'pointercancel']
 let blockOutsideClick = false
 const inboxSearchOptions = computed(() => [
-  {label: t('titleDesc'), type: 'subject'},
+  {label: t('subject'), type: 'subject'},
   {label: t('searchSummaryContent'), type: 'content'},
   {label: t('sender'), type: 'sender'},
   {label: t('searchSenderAddress'), type: 'senderAddress'},
 ])
 const sentSearchOptions = computed(() => [
-  {label: t('titleDesc'), type: 'subject'},
+  {label: t('subject'), type: 'subject'},
   {label: t('searchSummaryContent'), type: 'content'},
   {label: t('searchRecipientAddress'), type: 'recipientAddress'},
 ])
@@ -133,6 +141,9 @@ const showInboxSearch = computed(() =>
 )
 const showSentSearch = computed(() =>
   route.meta.name === 'send' || isMailboxDetail('sent')
+)
+const showAllMailSearch = computed(() =>
+  route.meta.name === 'all-email' || isMailboxDetail('all-mail')
 )
 
 function isMailboxDetail(mailbox) {
@@ -429,6 +440,7 @@ onBeforeUnmount(() => {
   }
 
   .toolbar {
+    padding-left: 5px;
     flex-shrink: 0;
   }
 }

@@ -8,9 +8,10 @@
         </div>
         <div class="title-text">{{settingStore.settings.title}}</div>
       </div>
-      <!-- 写邮件按钮放在侧栏最显眼的位置；桌面端显示侧栏时，顶栏里那个圆形按钮会隐藏 -->
+      <!-- 写邮件按钮放在侧栏最显眼的位置；桌面端显示侧栏时，顶栏里那个圆形按钮会隐藏；
+           图标随上游切为离线已注册的 hugeicons:quill-write-01（旧 material-symbols:edit-outline-sharp 已被上游从 icons/index.js 移除） -->
       <div class="compose" v-perm="'email:send'" @click="openSend">
-        <Icon icon="material-symbols:edit-outline-sharp" width="20" height="20"/>
+        <Icon icon="hugeicons:quill-write-01" width="20" height="20"/>
         <span>{{ $t('compose') }}</span>
       </div>
       <!-- 文字颜色改由样式里的 CSS 变量控制（原来写死 #fff，只适合深色侧栏） -->
